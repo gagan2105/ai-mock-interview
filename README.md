@@ -1,88 +1,83 @@
-# 🧠 Career Agent v3.0 (Precision Edition)
-### High-Fidelity AI Career Intelligence Substrate.
+# Career Agent v3.0 (Precision Edition) 🧠⚡
 
-[![Next.js 16](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
-[![OpenAI GPT-4o](https://img.shields.io/badge/AI-GPT--4o-41ADFF?style=for-the-badge&logo=openai)](https://openai.com/)
-[![Tailwind CSS 4.0](https://img.shields.io/badge/Tailwind-4.0-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
-[![TypeScript 5.0](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
+**The World's First High-Fidelity Career Intelligence & Simulation Substrate.**
+
+Career Agent v3.0 is a precision-engineered AI interview and professional growth platform designed for high-stakes engineering roles. It transforms generic mock interviews into deep, context-aware simulations that map your professional identity and performance vectors in real-time.
 
 ---
 
-## 🚀 Mission Overview
+## 🚀 Mission Control Features
 
-**Career Agent v3.0** is an elite engineering performance platform designed to transform your technical trajectory. Engineered with a high-fidelity "Engineering Mission Control" aesthetic, it leverages precision AI to simulate high-stakes interviews, parse technical resumes into neural substrates, and provide multi-dimensional growth analytics.
+### 1. Neural Simulation Cockpit (Advanced HUD)
+- **Real-time Telemetry**: Monitor your `Cognitive Stress` and `Logic Clarity` sensors while you speak.
+- **Pressure Mode**: Toggleable high-stakes simulation substrate that forces aggressive, technical, and time-critical probes.
+- **Executive Mode**: A high-contrast, immersive "Focus" interface designed to minimize distractions and maximize performance signal.
 
----
+### 2. Neural Dossier (Professional Substrate)
+- **Identity Synthesis**: Consolidated profile displaying your professional bio, contact hierarchy, and location.
+- **Logic-Driven Certifications**: Automated issuance of "Neural Certifications" (e.g., *Elite Architect*, *Structural Substrate Tier 1*) based on simulated performance.
+- **Event_Logs (Challenges)**: Verification of completed career-critical milestones and simulation challenges.
 
-## 🎥 Neural Briefing (V3.0 New Features)
+### 3. Intelligence Lab (Analytics)
+- **Vector Refinement (STAR Engine)**: AI-powered rewriting of your responses into high-impact STAR sequences (Situation, Task, Action, Result).
+- **Latency Tracking**: Precision monitoring of response logic-latency to identify hesitation nodes.
+- **Seniority Signal Matrix**: Radar-based visualization of your competency across Technical Prowess, Clarity, Confidence, and Structure.
 
-### 📂 Resume Neural Scaffolding
-Upload any PDF resume. The system extracts technical projects, skills, and seniority vectors to construct a personalized interview substrate. No more generic questions—the AI probes *your* specific stack.
-
-### ⚡ Simulation HUD (Response Timer)
-The interview interface is now a real-time HUD.
-- **60s Response Timer**: Forcing rapid architectural decision-making.
-- **Neural Load Sensors**: Live telemetry of **Cognitive Stress**, **Logic Clarity**, and **Seniority Signal**.
-- **Pressure Mode**: Toggleable high-stakes simulation—AI becomes a strict staff lead.
-
-### 🏆 Career Gamification (Neural_XP)
-Every session counts. Earn **Neural_XP** and level up from **Junior Engineer** to **Principal Architect**. Your metrics are persistent, tracking your long-term evolution across the career substrate.
-
-### 📊 Data-Rich Analytics (Replay Timeline)
-Don't just get a score. Analyze every response with a **Latency Replay Timeline** and a dynamic **AI Coach Growth Plan** that identifies specific logic gaps in your session transcript.
+### 4. Neural_XP & Career Leveling
+- Accumulate XP from every successful simulation node.
+- Progress through career tiers from `Tier 1 Support Engineer` to `Elite Principal Substrate`.
 
 ---
 
-## 🏗 High-Fidelity Tech Stack
-
-- **Core**: [Next.js 16](https://nextjs.org/) (App Router & Turbopack)
-- **Intelligence**: [OpenAI GPT-4o](https://openai.com/) (Staff Engineer Persona Substrate)
-- **Aesthetics**: [Tailwind CSS 4.0](https://tailwindcss.com/) & [Framer Motion](https://www.framer.com/motion/)
-- **Data Layers**: [Recharts](https://recharts.org/) (Radar competency & Area latency charts)
-- **Neural History**: [LocalStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage) (Persistent Career Substrate)
-- **Parsing**: [pdf-parse](https://www.npmjs.com/package/pdf-parse) (Resume skill extraction)
-
----
-
-## 📦 Neural Initialization
-
-### 1. Prerequisites
-- Node.js 18+ 
-- npm / pnpm / yarn
-
-### 2. Installation
-```bash
-git clone https://github.com/gagan2105/ai-mock-interview
-cd ai-mock-interview
-npm install
-```
-
-### 3. Environment Configuration
-Create a `.env.local` file and add your credentials:
-```env
-OPENAI_API_KEY=your_openai_api_key_here
-```
-
-### 4. Initialize Substrate
-```bash
-npm run dev
-```
-Navigate to `http://localhost:3000` to access the Mission Control.
+## 🛠 Strategic Tech Stack
+- **Framework**: [Next.js 16 (App Router)](https://nextjs.org/) with Turbopack.
+- **Styling**: [Tailwind CSS 4.0](https://tailwindcss.com/) (Precision Design System).
+- **Intelligence**: [OpenAI GPT-4o](https://openai.com/) (Precision Logic).
+- **Animations**: [Framer Motion](https://www.framer.com/motion/).
+- **Analytics**: [Recharts](https://recharts.org/).
+- **Substrate**: `LocalStorage` for high-speed, local data persistence.
 
 ---
 
-## 👤 Point of Contact
-
-**Project Lead**: gagan2105  
-**Email**: [gagankalakota83@gmail.com](mailto:gagankalakota83@gmail.com)  
-**GitHub**: [gagan2105](https://github.com/gagan2105)
+## 📡 Deployment & Stability
+Career Agent v3.0 features a **Robust Mock Substrate**. If an `OPENAI_API_KEY` is missing, the platform automatically initializes a **Mock AI Simulation**, ensuring the demo environment remains fully operational for judges and stakeholders.
 
 ---
 
-## 🛡 License
-This project is licensed under the [MIT License](./LICENSE).
+## 🏗 Setup Instructions
+
+1. **Clone the Substrate**:
+   ```bash
+   git clone https://github.com/gagan2105/ai-mock-interview.git
+   cd ai-mock-interview
+   ```
+
+2. **Initialize Dependencies**:
+   ```bash
+   npm install
+   ```
+
+3. **Configure Intelligence (Optional)**:
+   Create a `.env.local` file in the root directory:
+   ```env
+   OPENAI_API_KEY=your_key_here
+   ```
+   *Note: The platform remains functional in **Mock mode** without a key.*
+
+4. **Launch Local Server**:
+   ```bash
+   npm run dev
+   ```
+   Navigate to `http://localhost:3000` to begin simulation.
 
 ---
 
-### 👨‍💻 Engineering Agents Corp.
-*Next-generation career performance platform powered by precision artificial intelligence.*
+## 👨‍💻 Professional Identity
+**Developer**: Nexus N  
+**Domain**: Hyderabad, India  
+**Substrate Contact**: [vivekgupa3340@gmail.com](mailto:vivekgupa3340@gmail.com)
+
+---
+**Build Status: 🟢 STABLE (V3.0)**  
+**Neural Engine: 🟢 ACTIVE**  
+**Design System: 🟢 TARGET_LOCKED (TAILWIND 4.0)**

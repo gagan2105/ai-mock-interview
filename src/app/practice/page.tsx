@@ -13,6 +13,7 @@ export default function PracticePage() {
   const [resumeData, setResumeData] = useState<any>(null);
   const [messages, setMessages] = useState<any[]>([]);
   const [latencies, setLatencies] = useState<number[]>([]);
+  const [isPressureMode, setIsPressureMode] = useState(false);
 
   const handleStart = (role: string, difficulty: string, persona: string) => {
     setConfig({ role, difficulty, persona });
@@ -29,9 +30,10 @@ export default function PracticePage() {
     setView("session");
   };
 
-  const handleEnd = (finalMessages: any[], finalLatencies: number[]) => {
+  const handleEnd = (finalMessages: any[], finalLatencies: number[], finalPressureMode: boolean) => {
     setMessages(finalMessages);
     setLatencies(finalLatencies);
+    setIsPressureMode(finalPressureMode);
     setView("feedback");
   };
 
@@ -92,6 +94,7 @@ export default function PracticePage() {
               difficulty={config.difficulty} 
               messages={messages}
               latencies={latencies}
+              isPressureMode={isPressureMode}
               onRestart={handleRestart}
               onHome={handleHome}
             />

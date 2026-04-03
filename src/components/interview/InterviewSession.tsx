@@ -28,7 +28,7 @@ interface InterviewSessionProps {
   persona: string;
   resumeData?: any;
   isPressureMode?: boolean;
-  onEnd: (messages: any[], latencies: number[]) => void;
+  onEnd: (messages: any[], latencies: number[], isPressureMode: boolean) => void;
 }
 
 export function InterviewSession({ role, difficulty, persona, resumeData, isPressureMode: initialPressureMode, onEnd }: InterviewSessionProps) {
@@ -231,7 +231,7 @@ export function InterviewSession({ role, difficulty, persona, resumeData, isPres
       {/* Simulation Header */}
       <div className="flex items-center justify-between px-6 h-16 bg-white border-b border-zinc-200 shadow-sm relative z-40">
         <div className="flex items-center space-x-6">
-          <button onClick={() => onEnd(messages, latencies)} className="text-zinc-400 hover:text-zinc-900 transition-all flex items-center space-x-2 group">
+          <button onClick={() => onEnd(messages, latencies, isPressureMode)} className="text-zinc-400 hover:text-zinc-900 transition-all flex items-center space-x-2 group">
             <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
             <span className="text-[10px] font-black uppercase tracking-[0.2em]">Abandon Simulation</span>
           </button>

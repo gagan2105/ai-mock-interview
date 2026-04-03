@@ -34,11 +34,12 @@ interface FeedbackDashboardProps {
   difficulty: string;
   messages: any[];
   latencies: number[];
+  isPressureMode: boolean;
   onRestart: () => void;
   onHome: () => void;
 }
 
-export function FeedbackDashboard({ role, difficulty, messages, latencies, onRestart, onHome }: FeedbackDashboardProps) {
+export function FeedbackDashboard({ role, difficulty, messages, latencies, isPressureMode, onRestart, onHome }: FeedbackDashboardProps) {
   const { saveRecord } = useHistory();
   const [isSaved, setIsSaved] = useState(false);
 
@@ -84,6 +85,7 @@ export function FeedbackDashboard({ role, difficulty, messages, latencies, onRes
         latencies,
         mistakes: messages.length < 5 ? ["vague_impact", "weak_star"] : ["filler_words"],
         transcript: messages,
+        isPressureMode,
         feedback: { 
           clarity: analytics[1].A, 
           confidence: analytics[2].A, 

@@ -11,6 +11,7 @@ export interface InterviewRecord {
   latencies: number[];
   mistakes: string[]; // e.g. ["weak_star", "filler_words", "vague_impact"]
   transcript: { role: string; content: string }[];
+  isPressureMode?: boolean;
   feedback: {
     clarity: number;
     confidence: number;
@@ -18,6 +19,22 @@ export interface InterviewRecord {
     strengths: string[];
     growth: string[];
   };
+}
+
+export interface Certificate {
+  id: string;
+  name: string;
+  tier: "standard" | "elite" | "master";
+  issuedDate: string;
+  category: "Technical" | "Communication" | "Stability";
+}
+
+export interface Milestone {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+  icon: string;
 }
 
 export function useHistory() {
@@ -49,6 +66,23 @@ export function useHistory() {
     return 5;
   }, [xp]);
 
+  const certificates = useMemo(() => {
+    const certs: Certificate[] = [];
+    if (level >= 1) certs.push({ id: "arch-1", name: "Structural Substrate Tier 1", tier: "standard", issuedDate: "Auto-Generated", category: "Technical" });
+    if (level >= 3) certs.push({ id: "arch-3", name: "Elite Architect Badge", tier: "elite", issuedDate: "Auto-Generated", category: "Technical" });
+    if (history.some(h => h.score >= 95)) certs.push({ id: "perf-95", name: "Master Efficiency Cert", tier: "master", issuedDate: "Auto-Generated", category: "Stability" });
+    if (history.some(h => h.isPressureMode && h.score >= 80)) certs.push({ id: "press-80", name: "High-Pressure Comms Expert", tier: "elite", issuedDate: "Auto-Generated", category: "Communication" });
+    return certs;
+  }, [level, history]);
+
+  const milestones = useMemo(() => {
+    const ms: Milestone[] = [];
+    if (history.length > 0) ms.push({ id: "m1", title: "First Neural Contact", description: "Successfully initiated your first interview substrate.", date: history[history.length - 1].date, icon: "zap" });
+    if (history.length >= 5) ms.push({ id: "m5", title: "Consistent Signal", description: "Cleared five unique simulation nodes.", date: "Completed", icon: "activity" });
+    if (history.some(h => h.score > 90)) ms.push({ id: "m90", title: "Peak Efficiency reached", description: "Achieved a performance index over 90%.", date: "Archived", icon: "target" });
+    return ms;
+  }, [history]);
+
   const saveRecord = (record: InterviewRecord) => {
     setHistory(prev => {
       const updated = [record, ...prev];
@@ -69,5 +103,5 @@ export function useHistory() {
     });
   };
 
-  return { history, saveRecord, deleteRecord, xp, level };
+  return { history, saveRecord, deleteRecord, xp, level, certificates, milestones };
 }
