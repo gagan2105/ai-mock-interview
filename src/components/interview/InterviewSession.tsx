@@ -26,21 +26,25 @@ interface InterviewSessionProps {
   role: string;
   difficulty: string;
   persona: string;
+  resumeData?: any;
+  isPressureMode?: boolean;
   onEnd: (messages: any[], latencies: number[]) => void;
 }
 
-export function InterviewSession({ role, difficulty, persona, onEnd }: InterviewSessionProps) {
+export function InterviewSession({ role, difficulty, persona, resumeData, isPressureMode: initialPressureMode, onEnd }: InterviewSessionProps) {
   const [messages, setMessages] = useState<any[]>([]);
   const [input, setInput] = useState("");
-  const [isLoading, setIsLoading] = useState(false); // Added missing state
+  const [isLoading, setIsLoading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
-  const [isTyping, setIsTyping] = useState(false);
   const [activeTab, setActiveTab] = useState<"chat" | "code">("chat");
   const [isExecutiveMode, setIsExecutiveMode] = useState(true);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [thoughtStartTime, setThoughtStartTime] = useState<number | null>(Date.now());
   const [latencies, setLatencies] = useState<number[]>([]);
   const [nudge, setNudge] = useState<string | null>(null);
+  const [timeLeft, setTimeLeft] = useState(60);
+  const [isPressureMode, setIsPressureMode] = useState(initialPressureMode || false);
+  const [stressLevel, setStressLevel] = useState(35);
   
   const scrollRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
@@ -76,7 +80,14 @@ export function InterviewSession({ role, difficulty, persona, onEnd }: Interview
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ role, difficulty, persona, messages: [] }),
+          body: JSON.stringify({ 
+            role, 
+            difficulty, 
+            persona, 
+            messages: [], 
+            resumeData, 
+            isPressureMode 
+          }),
         });
         
         if (!res.ok) throw new Error("Neural signal lost");
@@ -85,6 +96,7 @@ export function InterviewSession({ role, difficulty, persona, onEnd }: Interview
         setMessages([{ role: "assistant", content: data.message }]);
         speak(data.message);
         setThoughtStartTime(Date.now());
+        setTimeLeft(60);
       } catch (err) {
         console.error("Failed to start interview:", err);
         setMessages([{ 
@@ -105,19 +117,33 @@ export function InterviewSession({ role, difficulty, persona, onEnd }: Interview
     }
   }, [messages, isLoading]);
 
-  // Thought Speed & Interruption Nudge Logic
+  // Response Timer & Heuristic Stress Detection
   useEffect(() => {
     if (isLoading || isSpeaking || !thoughtStartTime) return;
-    const nudgeInterval = setInterval(() => {
+    const interval = setInterval(() => {
       const elapsed = Date.now() - thoughtStartTime;
+      
+      // Timer Logic
+      setTimeLeft(prev => {
+        if (prev <= 0 && isPressureMode) {
+          setNudge("CRITICAL: Time-slice exceeded. Providing signal now.");
+          return 0;
+        }
+        return Math.max(0, prev - 1);
+      });
+
+      // Stress Logic
+      if (input.length > 500) setStressLevel(prev => Math.min(95, prev + 2));
+      if (timeLeft < 15) setStressLevel(prev => Math.min(95, prev + 5));
+
       if (input.length > 300 && !nudge) {
         setNudge("Summarize focus. Deep logic detected.");
       } else if (elapsed > 45000 && input.length < 10 && !nudge) {
         setNudge("Thought probe active. Need architectural signal.");
       }
-    }, 5000);
-    return () => clearInterval(nudgeInterval);
-  }, [input, isLoading, isSpeaking, thoughtStartTime, nudge]);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [input, isLoading, isSpeaking, thoughtStartTime, nudge, timeLeft, isPressureMode]);
 
   useEffect(() => {
     if (nudge) {
@@ -168,7 +194,14 @@ export function InterviewSession({ role, difficulty, persona, onEnd }: Interview
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ role, difficulty, persona, messages: [...messages, userMessage] }),
+        body: JSON.stringify({ 
+          role, 
+          difficulty, 
+          persona, 
+          messages: [...messages, userMessage],
+          resumeData,
+          isPressureMode
+        }),
       });
       
       if (!response.ok) throw new Error("Neural signal lost");
@@ -178,6 +211,8 @@ export function InterviewSession({ role, difficulty, persona, onEnd }: Interview
         setMessages((prev) => [...prev, { role: "assistant", content: data.message }]);
         speak(data.message);
         setThoughtStartTime(Date.now());
+        setTimeLeft(60);
+        setStressLevel(35);
       }
     } catch (error) {
       console.error("Interview Error:", error);
@@ -208,6 +243,17 @@ export function InterviewSession({ role, difficulty, persona, onEnd }: Interview
         </div>
 
         <div className="flex items-center space-x-4">
+            <button 
+              onClick={() => setIsPressureMode(!isPressureMode)}
+              className={cn(
+                "flex items-center space-x-2 px-4 py-1.5 rounded-xl border-2 transition-all font-black text-[10px] uppercase tracking-widest",
+                isPressureMode ? "bg-red-900 border-red-900 text-white shadow-xl shadow-red-200" : "bg-white border-zinc-100 text-zinc-400"
+              )}
+            >
+              <span>Pressure Mode</span>
+              <div className={cn("w-2 h-2 rounded-full", isPressureMode ? "bg-red-400 animate-pulse" : "bg-zinc-200")} />
+            </button>
+
            <button 
              onClick={() => setIsExecutiveMode(!isExecutiveMode)}
              className={cn(
@@ -272,13 +318,13 @@ export function InterviewSession({ role, difficulty, persona, onEnd }: Interview
                      <h2 className="text-4xl font-black tracking-tighter text-white uppercase italic">Neural_Simulation</h2>
                      <div className="flex items-center space-x-8">
                         <div className="flex flex-col items-center">
-                           <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500 mb-1">Latency</span>
-                           <span className="text-sm font-black font-mono text-emerald-400">0.42ms</span>
+                           <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500 mb-1">Time Slice</span>
+                           <span className={cn("text-sm font-black font-mono transition-colors", timeLeft < 15 ? "text-red-500 animate-pulse" : "text-emerald-400")}>00:{timeLeft.toString().padStart(2, '0')}</span>
                         </div>
                         <div className="h-8 w-px bg-zinc-800" />
                         <div className="flex flex-col items-center">
-                           <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500 mb-1">Stability</span>
-                           <span className="text-sm font-black font-mono text-indigo-400">99.8%</span>
+                           <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500 mb-1">Neural Load</span>
+                           <span className="text-sm font-black font-mono text-indigo-400">{(100 - timeLeft * 1.5).toFixed(1)}%</span>
                         </div>
                      </div>
                   </div>
@@ -357,13 +403,13 @@ export function InterviewSession({ role, difficulty, persona, onEnd }: Interview
           <div className="flex flex-col">
              <span className="text-[9px] font-black uppercase text-zinc-400 mb-1 tracking-widest">Cognitive_Stress</span>
              <div className="h-1.5 w-32 bg-zinc-100 rounded-full overflow-hidden">
-                <motion.div animate={{ width: isRecording ? "85%" : isLoading ? "65%" : "35%" }} className="h-full bg-indigo-600" />
+                <motion.div animate={{ width: `${stressLevel}%` }} className={cn("h-full transition-colors", stressLevel > 70 ? "bg-red-500" : "bg-indigo-600")} />
              </div>
           </div>
           <div className="w-px h-8 bg-zinc-100" />
           <div className="flex flex-col">
              <span className="text-[9px] font-black uppercase text-zinc-400 mb-1 tracking-widest">Logic_Clarity</span>
-             <span className="text-xs font-black text-emerald-600 uppercase">94.2%</span>
+             <span className="text-xs font-black text-emerald-600 uppercase">{(95 - (stressLevel / 10)).toFixed(1)}%</span>
           </div>
       </div>
     </div>

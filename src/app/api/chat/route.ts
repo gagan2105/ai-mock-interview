@@ -2,47 +2,19 @@ import { OpenAI } from "openai";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
-  const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-  });
   try {
-    const { role, difficulty, persona, messages } = await req.json();
+    const { role, difficulty, persona, messages, resumeData, isPressureMode, memory } = await req.json();
 
     // FAILSAFE: Mock Simulation Fallback if API Key is missing
     if (!process.env.OPENAI_API_KEY) {
-      const mockQuestions: Record<string, string[]> = {
-        swe: [
-          "Explain the trade-offs of microservices vs. monoliths in a high-traffic e-commerce domain.",
-          "How would you optimize an N+1 query problem in a production database substrate?",
-          "Can you walkthrough your architectural decision when scaling a real-time notification engine?",
-          "How do you handle race conditions in a distributed system with millions of QPS?"
-        ],
-        pm: [
-          "How would you prioritize features for a new precision AI product with limited engineering bandwidth?",
-          "Explain a situation where you had to make a data-driven pivot despite stakeholder resistance.",
-          "What success metrics would you define for a neural search engine's initial MVP?",
-          "How do you balance technical debt vs. speed of delivery in a high-growth environment?"
-        ],
-        ds: [
-          "How do you address data leakage in a high-dimensional feature set?",
-          "Explain the variance-bias trade-off in the context of neural substrate optimization.",
-          "What's your approach to cross-validating a model with highly imbalanced class signals?",
-          "How would you scale a real-time inference engine for 100k requests per second?"
-        ]
-      };
-
-      const roleKey = role === "swe" || role === "pm" || role === "ds" ? role : "swe";
-      const pool = mockQuestions[roleKey];
-      const randomIndex = Math.floor(Math.random() * pool.length);
-      
-      // Simulate real-world response vector
       const mockMessage = messages.length === 0 
-        ? `[SIMULATION STATUS: MOCK_MODE] \n\nGreetings candidate. I am your ${persona || "TECHNICAL"} evaluator. Let's begin. ${pool[0]}`
-        : `Acknowledged. That's a solid vector. Let's pivot to vertical scaling: ${pool[randomIndex]}`;
+        ? `[SIMULATION STATUS: MOCK_MODE] \n\nGreetings ${resumeData?.role || "candidate"}. I see you have experience with ${resumeData?.skills?.[0] || "engineering"}. Let's begin the ${difficulty} simulation.`
+        : `Acknowledged. Given your work on ${resumeData?.projects?.[0]?.name || "distributed systems"}, explain how you handled the trade-offs there.`;
 
       return NextResponse.json({ message: mockMessage });
     }
 
+    // Intelligence Scan: Initialize OpenAI only if key exists
     const openai = new OpenAI({
       apiKey: process.env.OPENAI_API_KEY,
     });
@@ -53,25 +25,49 @@ export async function POST(req: Request) {
       technical: `STYLE: Extremely technical and architectural. Focus on trade-offs, CAP theorem, scalability, and edge cases. Use phrases like "What are the latency implications?" or "How does this scale to 10M QPS?"`,
     };
 
+    const pressurePrompt = isPressureMode ? `
+      PRESSURE MODE ACTIVE: 
+      - Be aggressive and impatient.
+      - If the candidate pauses or is vague, sharply interrupt.
+      - Focus on edge cases and failure modes.
+      - Use a cold, analytical tone.
+    ` : "";
+
+    const resumeContext = resumeData ? `
+      CANDIDATE DOSSIER:
+      - Role: ${resumeData.role}
+      - Seniority: ${resumeData.level}
+      - Skills: ${resumeData.skills?.join(", ")}
+      - Key Projects: ${resumeData.projects?.map((p: any) => p.name).join(", ")}
+    ` : "";
+
+    const memoryContext = memory ? `
+      HISTORICAL WEAKNESSES (FOCUS ON THESE):
+      ${memory.join(", ")}
+    ` : "";
+
     const systemPrompt = `
-      You are an elite interviewer conducting a technical simulation for a ${role} position.
+      You are an elite Staff Engineer interviewer. 
       Simulation Level: ${difficulty.toUpperCase()}
       Persona Style: ${persona?.toUpperCase() || "TECHNICAL"}
+      ${pressurePrompt}
+      ${resumeContext}
+      ${memoryContext}
       
       BEHAVIORAL DIRECTIVES:
       1. ${personaPrompts[persona || "technical"]}
-      2. PERSISTENCE: Ask one surgical question at a time.
-      3. ADAPTIVITY: If the candidate performs well, increase technical depth. If they struggle, provide guided probes.
-      4. INTERRUPTION: If an answer is notably rambling (>200 words) or vague, use your next response to sharply redirect the conversation.
+      2. PERSISTENCE: Ask ONLY one deep architectural question at a time.
+      3. RESUME AWARENESS: Specifically target projects and tech stacks mentioned in the Dossier.
+      4. FOLLOW-UP AGGRESSION: If an answer lacks quantification or technical substrate details, demand them.
       
       INTERVIEW FLOW:
-      - Initial Vector: Brief greeting and high-level architectural probe.
-      - Core Vectors: 4-5 deep technical probes.
-      - Termination: Once sufficient signal is gathered, provide a brief wrap-up.
+      - Initial Vector: Deep probe based on a project in their resume.
+      - Core Vectors: 4-5 probes targeting architectural trade-offs.
+      - Termination: Wrap up with a brief seniority signal assessment.
     `;
 
     const response = await openai.chat.completions.create({
-      model: "gpt-4",
+      model: "gpt-4o",
       messages: [
         { role: "system", content: systemPrompt },
         ...messages,

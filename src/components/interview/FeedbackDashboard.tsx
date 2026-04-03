@@ -27,6 +27,7 @@ import {
   PolarAngleAxis, 
   ResponsiveContainer 
 } from "recharts";
+import { ReplayTimeline } from "./ReplayTimeline";
 
 interface FeedbackDashboardProps {
   role: string;
@@ -108,8 +109,11 @@ export function FeedbackDashboard({ role, difficulty, messages, latencies, onRes
             Performance <span className="text-zinc-900 not-italic">Evaluation</span>
           </h1>
         </div>
-        <div className="flex items-center space-x-3">
-          <div className="px-6 py-3 bg-zinc-900 border border-zinc-900 rounded-2xl text-xs font-black text-white uppercase tracking-widest shadow-xl shadow-zinc-200">
+        <div className="flex items-center space-x-4">
+          <div className="px-6 py-3 bg-zinc-50 border border-zinc-100 rounded-2xl text-[10px] font-black text-zinc-400 uppercase tracking-widest shadow-sm">
+            Neural_XP Gained: <span className="text-indigo-600 ml-2">+{overallScore * 5}</span>
+          </div>
+          <div className="px-6 py-3 bg-zinc-900 border border-zinc-900 rounded-2xl text-[10px] font-black text-white uppercase tracking-widest shadow-xl shadow-zinc-200">
             Efficiency Index: <span className="text-emerald-400 ml-2">{overallScore}%</span>
           </div>
         </div>
@@ -171,13 +175,20 @@ export function FeedbackDashboard({ role, difficulty, messages, latencies, onRes
 
           <div className="p-10 rounded-3xl bg-zinc-900 border border-zinc-800 text-white space-y-8 shadow-2xl shadow-zinc-200 relative overflow-hidden group">
             <div className="aura-glow opacity-30" />
-            <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-400 relative z-10">Growth Directives</h3>
+            <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-400 relative z-10">AI Coach Growth Plan</h3>
             <div className="space-y-5 relative z-10">
-              {[
-                "Increase modularity in system design responses.",
-                "Reduce filler tokens in technical explanations.",
-                "Integrate more STAR-based evidence for behavioral probes."
-              ].map((item, idx) => (
+              {useMemo(() => {
+                const growth = [];
+                const fullText = messages.map(m => m.content).join(" ").toLowerCase();
+                
+                if (fullText.length < 500) growth.push("Deepen technical responses by >50%.");
+                if (!fullText.includes("%") && !fullText.includes("$")) growth.push("Integrate hard quantification metrics.");
+                if (latencies.some(l => l > 40000)) growth.push("Minimize logic latency tokens.");
+                if (!fullText.includes("star") && !fullText.includes("result")) growth.push("Refine STAR-based logic substrate.");
+                
+                if (growth.length < 3) growth.push("Maintain current architectural consistency.");
+                return growth.slice(0, 3);
+              }, [messages, latencies]).map((item, idx) => (
                 <div key={idx} className="flex items-start space-x-4 group/item cursor-default text-zinc-200 hover:text-white transition-colors">
                   <div className="mt-1 w-2 h-2 rounded-full bg-indigo-500 group-hover/item:scale-125 group-hover/item:shadow-[0_0_10px_rgba(99,102,241,0.5)] transition-all" />
                   <p className="text-xs font-black leading-relaxed tracking-tight">{item}</p>
@@ -202,6 +213,11 @@ export function FeedbackDashboard({ role, difficulty, messages, latencies, onRes
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+           {/* Replay Timeline Vector */}
+           <div className="lg:col-span-12">
+              <ReplayTimeline latencies={latencies} />
+           </div>
+
            {/* STAR Method Rewrite */}
            <div className="lg:col-span-8 p-10 rounded-[3rem] bg-white border border-zinc-200 shadow-premium space-y-10 relative overflow-hidden">
               <div className="fine-grid absolute inset-0 opacity-10" />
@@ -299,8 +315,18 @@ export function FeedbackDashboard({ role, difficulty, messages, latencies, onRes
           <span>Reset Simulation</span>
         </button>
         <button 
+          onClick={() => {
+            const text = `Neural Certification Initialized: Scored ${overallScore}% in ${role.toUpperCase()} ${difficulty} simulation!`;
+            window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://career-agent-v3.vercel.app')}&summary=${encodeURIComponent(text)}`);
+          }}
+          className="flex items-center space-x-3 px-8 py-4 rounded-2xl bg-indigo-50 border border-indigo-100 text-sm font-black text-indigo-600 hover:bg-indigo-100 transition-all shadow-sm group"
+        >
+          <Award size={18} />
+          <span>Certify to LinkedIn</span>
+        </button>
+        <button 
           onClick={onHome}
-          className="flex items-center space-x-3 px-10 py-4 rounded-2xl bg-indigo-600 text-white text-sm font-black hover:bg-indigo-700 shadow-2xl shadow-indigo-100 transition-all group"
+          className="flex items-center space-x-3 px-10 py-4 rounded-2xl bg-zinc-900 text-white text-sm font-black hover:bg-zinc-800 shadow-2xl shadow-zinc-100 transition-all group"
         >
           <Home size={18} className="group-hover:-translate-y-0.5 transition-transform" />
           <span>Exit to Terminal</span>

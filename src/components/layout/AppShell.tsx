@@ -59,7 +59,7 @@ export function AppShell({ children }: AppShellProps) {
           </div>
           <div className="flex items-center space-x-4">
             <div className="hidden sm:flex items-center space-x-2 bg-zinc-50 px-2.5 py-1 rounded border border-zinc-100">
-              <span className="text-[10px] font-bold text-zinc-900 uppercase tracking-tighter italic">V2.0.4.Beta</span>
+              <span className="text-[10px] font-bold text-zinc-900 uppercase tracking-tighter italic">V3.0 (Precision Edition)</span>
             </div>
           </div>
         </header>

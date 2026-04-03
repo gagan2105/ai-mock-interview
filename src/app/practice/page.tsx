@@ -4,16 +4,28 @@ import { useState } from "react";
 import { RoleSelection } from "@/components/interview/RoleSelection";
 import { InterviewSession } from "@/components/interview/InterviewSession";
 import { FeedbackDashboard } from "@/components/interview/FeedbackDashboard";
+import { ResumeUpload } from "@/components/interview/ResumeUpload";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function PracticePage() {
-  const [view, setView] = useState<"selection" | "session" | "feedback">("selection");
+  const [view, setView] = useState<"selection" | "resume" | "session" | "feedback">("selection");
   const [config, setConfig] = useState({ role: "", difficulty: "", persona: "" });
+  const [resumeData, setResumeData] = useState<any>(null);
   const [messages, setMessages] = useState<any[]>([]);
   const [latencies, setLatencies] = useState<number[]>([]);
 
   const handleStart = (role: string, difficulty: string, persona: string) => {
     setConfig({ role, difficulty, persona });
+    setView("resume");
+  };
+
+  const handleResumeSuccess = (data: any) => {
+    setResumeData(data);
+    setView("session");
+  };
+
+  const handleSkipResume = () => {
+    setResumeData(null);
     setView("session");
   };
 
@@ -43,6 +55,16 @@ export default function PracticePage() {
           >
             <RoleSelection onStart={handleStart} />
           </motion.div>
+        ) : view === "resume" ? (
+          <motion.div
+            key="resume"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            className="py-20"
+          >
+            <ResumeUpload onSuccess={handleResumeSuccess} onSkip={handleSkipResume} />
+          </motion.div>
         ) : view === "session" ? (
           <motion.div
             key="session"
@@ -54,6 +76,7 @@ export default function PracticePage() {
               role={config.role} 
               difficulty={config.difficulty} 
               persona={config.persona}
+              resumeData={resumeData}
               onEnd={handleEnd}
             />
           </motion.div>

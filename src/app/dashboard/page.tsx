@@ -21,11 +21,22 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { roles } from "@/components/interview/RoleSelection";
+import { XPBar } from "@/components/shared/XPBar";
 
 export default function MissionControl() {
-  const { history } = useHistory();
-  const streak = 4;
-  const xp = 1250;
+  const { history, xp, level } = useHistory();
+  const streak = history.length > 0 ? history.length : 0;
+
+  const levels = [
+    { name: "Junior Engineer", color: "text-zinc-600" },
+    { name: "Support Engineer", color: "text-blue-500" },
+    { name: "Mid-Level Engineer", color: "text-indigo-500" },
+    { name: "Senior Engineer", color: "text-emerald-500" },
+    { name: "Staff Engineer", color: "text-amber-500" },
+    { name: "Principal Architect", color: "text-purple-600" },
+  ];
+
+  const currentLevel = levels[level] || levels[0];
 
   return (
     <div className="max-w-[1400px] mx-auto p-6 md:p-10 space-y-12 min-h-full pb-20">
@@ -40,25 +51,24 @@ export default function MissionControl() {
           <h1 className="text-4xl font-black tracking-tight text-zinc-900 italic uppercase">System <span className="not-italic text-zinc-900 italic">Ready</span></h1>
         </div>
         
-        <div className="flex items-center gap-3">
-           <div className="flex items-center space-x-4 bg-zinc-50 border border-zinc-100 px-6 py-3 rounded-2xl shadow-sm">
-              <div className="flex flex-col items-center border-r border-zinc-200 pr-4">
-                 <span className="text-[8px] font-black uppercase text-zinc-400 tracking-widest">Neural_XP</span>
-                 <span className="text-sm font-black text-zinc-900">{xp}</span>
-              </div>
+        <div className="flex items-center gap-6">
+           <div className="flex items-center space-x-6 bg-zinc-50 border border-zinc-100 px-8 py-4 rounded-4xl shadow-sm min-w-[320px]">
+              <XPBar xp={xp} level={level} className="w-full" />
+              <div className="w-px h-12 bg-zinc-200 mx-2" />
               <div className="flex flex-col items-center">
-                 <span className="text-[8px] font-black uppercase text-zinc-400 tracking-widest">Streak</span>
+                 <span className="text-[8px] font-black uppercase text-zinc-400 tracking-[0.3em]">Streak</span>
                  <div className="flex items-center space-x-1">
-                    <Flame size={12} className="text-orange-500 fill-orange-500" />
-                    <span className="text-sm font-black text-zinc-900">{streak}d</span>
+                    <Flame size={14} className="text-orange-500 fill-orange-500" />
+                    <span className="text-lg font-black text-zinc-900 tracking-tighter">{streak}d</span>
                  </div>
               </div>
            </div>
+           
            <Link 
             href="/practice"
-            className="group flex items-center space-x-3 bg-zinc-900 text-white px-8 py-4 rounded-2xl font-black text-sm shadow-2xl shadow-zinc-200 hover:bg-black hover:scale-[1.02] transition-all"
+            className="group flex items-center space-x-3 bg-zinc-900 text-white px-10 py-5 rounded-4xl font-black text-sm shadow-2xl shadow-zinc-200 hover:bg-black hover:scale-[1.02] transition-all"
           >
-            <Play size={16} fill="white" className="group-hover:scale-110 transition-transform" />
+            <Play size={18} fill="white" className="group-hover:scale-110 transition-transform" />
             <span className="uppercase italic tracking-tighter">Initialize Simulation</span>
           </Link>
         </div>
@@ -140,29 +150,27 @@ export default function MissionControl() {
 
         {/* Intelligence Sidebar Substrate */}
         <div className="lg:col-span-4 space-y-8">
-           {/* Seniority Signal Matrix */}
            <div className="p-8 rounded-[3rem] bg-zinc-900 text-white shadow-2xl relative overflow-hidden group">
               <div className="aura-glow opacity-20 pointer-events-none" />
-              <div className="relative z-10 space-y-8">
-                 <div className="flex items-center space-x-3">
+              <div className="relative z-10 space-y-8 text-center">
+                 <div className="flex items-center justify-center space-x-3">
                     <Sparkles size={18} className="text-indigo-400" />
-                    <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500">Neural Senority Signal</span>
+                    <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500">Neural Seniority Signal</span>
                  </div>
                  
-                 <div className="flex flex-col items-center justify-center space-y-4 py-4">
-                    <div className="relative w-40 h-40">
-                       <svg className="w-full h-full transform -rotate-90">
-                          <circle cx="80" cy="80" r="70" stroke="currentColor" strokeWidth="12" fill="transparent" className="text-zinc-800" />
-                          <circle cx="80" cy="80" r="70" stroke="currentColor" strokeWidth="12" fill="transparent" strokeDasharray={440} strokeDashoffset={440 - (440 * 0.72)} className="text-indigo-500 transition-all duration-1000 ease-out" />
-                       </svg>
-                       <div className="absolute inset-0 flex flex-col items-center justify-center">
-                          <span className="text-4xl font-black italic tracking-tighter">7.2</span>
-                          <span className="text-[8px] font-black uppercase tracking-widest text-zinc-500">Signal_Index</span>
+                 <div className="flex flex-col items-center space-y-6">
+                    <div className="w-48 h-48 rounded-full border-10 border-zinc-800 flex items-center justify-center relative shadow-2xl overflow-hidden">
+                       <div className="absolute inset-0 bg-linear-to-t from-indigo-500/20 to-transparent" />
+                       <div className="flex flex-col items-center">
+                          <BrainCircuit size={48} className="text-indigo-400 animate-pulse" />
+                          <span className="text-2xl font-black italic tracking-tighter mt-2">Level {level}</span>
                        </div>
                     </div>
-                    <div className="text-center">
-                       <span className="text-xl font-black italic uppercase">Senior <span className="not-italic text-indigo-400">Lead</span></span>
-                       <p className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest mt-1">Current Intelligence Tier</p>
+                    <div className="space-y-1">
+                       <span className={cn("text-2xl font-black italic uppercase", currentLevel.color)}>
+                         {currentLevel.name.split(' ')[0]} <span className="not-italic text-indigo-400">{currentLevel.name.split(' ').slice(1).join(' ')}</span>
+                       </span>
+                       <p className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest leading-relaxed">Neural analysis confirms stabilization at <br /> technical tier {level} substrate.</p>
                     </div>
                  </div>
               </div>
