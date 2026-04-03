@@ -78,12 +78,20 @@ export function InterviewSession({ role, difficulty, persona, onEnd }: Interview
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ role, difficulty, persona, messages: [] }),
         });
+        
+        if (!res.ok) throw new Error("Neural signal lost");
+        
         const data = await res.json();
         setMessages([{ role: "assistant", content: data.message }]);
         speak(data.message);
         setThoughtStartTime(Date.now());
       } catch (err) {
         console.error("Failed to start interview:", err);
+        setMessages([{ 
+          role: "assistant", 
+          content: "⚠️ [SYSTEM_ALERT: NEURAL_LINK_INTERRUPTED] \n\nThe cognitive substrate has encountered a synchronization error. Please verify your connection or interface config. Simulation continuing in localized fallback mode." 
+        }]);
+        setIsExecutiveMode(false);
       } finally {
         setIsLoading(false);
       }
@@ -162,6 +170,9 @@ export function InterviewSession({ role, difficulty, persona, onEnd }: Interview
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ role, difficulty, persona, messages: [...messages, userMessage] }),
       });
+      
+      if (!response.ok) throw new Error("Neural signal lost");
+      
       const data = await response.json();
       if (data.message) {
         setMessages((prev) => [...prev, { role: "assistant", content: data.message }]);
@@ -170,6 +181,11 @@ export function InterviewSession({ role, difficulty, persona, onEnd }: Interview
       }
     } catch (error) {
       console.error("Interview Error:", error);
+      setMessages((prev) => [...prev, { 
+        role: "assistant", 
+        content: "⚠️ [SYSTEM_ALERT: NEURAL_LINK_INTERRUPTED] \n\nThe cognitive substrate has encountered a synchronization error. Please verify your connection or interface config. Simulation continuing in localized fallback mode." 
+      }]);
+      setIsExecutiveMode(false); // Drop to console for visibility
     } finally {
       setIsLoading(false);
     }

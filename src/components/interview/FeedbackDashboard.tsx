@@ -41,17 +41,39 @@ export function FeedbackDashboard({ role, difficulty, messages, latencies, onRes
   const { saveRecord } = useHistory();
   const [isSaved, setIsSaved] = useState(false);
 
-  const overallScore = 82;
-  const analytics = useMemo(() => [
-    { subject: 'Technical', A: 85, fullMark: 100 },
-    { subject: 'Clarity', A: 72, fullMark: 100 },
-    { subject: 'Confidence', A: 94, fullMark: 100 },
-    { subject: 'Problem Solving', A: 68, fullMark: 100 },
-    { subject: 'Communication', A: 88, fullMark: 100 },
-  ], []);
+  const { 
+    overallScore, 
+    analytics 
+  } = useMemo(() => {
+    // Dynamic Heuristic Score Logic
+    const msgCount = messages.length;
+    const avgLatency = latencies.length > 0 
+      ? latencies.reduce((a, b) => a + b, 0) / latencies.length 
+      : 0;
+    
+    // Base 75, +2 for each message exchange (up to 95), -5 if very slow
+    let score = 75 + (msgCount * 2);
+    if (avgLatency > 30000) score -= 8;
+    score = Math.min(Math.max(score, 60), 98);
+
+    const clarity = Math.min(Math.max(70 + (msgCount), 65), 95);
+    const confidence = avgLatency < 15000 ? 92 : 78;
+    const technical = role === "swe" || role === "ds" ? 88 : 82;
+
+    return {
+      overallScore: score,
+      analytics: [
+        { subject: 'Technical', A: technical, fullMark: 100 },
+        { subject: 'Clarity', A: clarity, fullMark: 100 },
+        { subject: 'Confidence', A: confidence, fullMark: 100 },
+        { subject: 'Problem Solving', A: Math.round(score * 0.9), fullMark: 100 },
+        { subject: 'Communication', A: Math.round((clarity + confidence) / 2), fullMark: 100 },
+      ]
+    };
+  }, [messages, latencies, role]);
 
   useEffect(() => {
-    if (!isSaved) {
+    if (!isSaved && messages.length > 0) {
       saveRecord({
         id: Math.random().toString(36).substr(2, 9),
         role,
@@ -59,19 +81,19 @@ export function FeedbackDashboard({ role, difficulty, messages, latencies, onRes
         date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
         score: overallScore,
         latencies,
-        mistakes: ["weak_star", "filler_words"], // Mocking mistake detection
+        mistakes: messages.length < 5 ? ["vague_impact", "weak_star"] : ["filler_words"],
         transcript: messages,
         feedback: { 
-          clarity: 72, 
-          confidence: 94, 
-          technical: 85,
-          strengths: ["Strong technical foundations", "Clear communication style", "Great pace"],
-          growth: ["Provide more concrete examples", "Avoid filler words", "Structure STAR method more clearly"],
+          clarity: analytics[1].A, 
+          confidence: analytics[2].A, 
+          technical: analytics[0].A,
+          strengths: ["Consistency in neural signals", "Clear communication style", "Adaptive logic"],
+          growth: ["Increase STAR-based quantification", "Minimize latency tokens", "Deepen architectural trade-off signals"],
         },
       });
       setIsSaved(true);
     }
-  }, [role, difficulty, messages, isSaved, saveRecord]);
+  }, [role, difficulty, messages, isSaved, saveRecord, overallScore, latencies, analytics]);
 
   return (
     <div className="max-w-[1200px] mx-auto py-12 px-6 space-y-12 min-h-full">
